@@ -118,9 +118,12 @@ export type Database = {
           email: string | null
           id: string
           notes: string | null
+          paid_at: string | null
+          payment_status: string
           phone: string
           reference: string
           status: string
+          stripe_session_id: string | null
           total: number
         }
         Insert: {
@@ -130,9 +133,12 @@ export type Database = {
           email?: string | null
           id?: string
           notes?: string | null
+          paid_at?: string | null
+          payment_status?: string
           phone: string
           reference?: string
           status?: string
+          stripe_session_id?: string | null
           total?: number
         }
         Update: {
@@ -142,9 +148,12 @@ export type Database = {
           email?: string | null
           id?: string
           notes?: string | null
+          paid_at?: string | null
+          payment_status?: string
           phone?: string
           reference?: string
           status?: string
+          stripe_session_id?: string | null
           total?: number
         }
         Relationships: []
