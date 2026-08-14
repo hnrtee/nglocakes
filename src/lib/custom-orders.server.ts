@@ -20,8 +20,10 @@ async function admin() {
 export async function submitCustomOrder(input: CustomOrderInput): Promise<{ reference: string }> {
   const supabase = await admin();
 
-  const { data, error } = await supabase
-    .from("custom_orders")
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const query = supabase.from("custom_orders" as any);
+
+  const { data, error } = await query
     .insert({
       customer_name: input.customerName,
       phone: input.phone,
@@ -35,5 +37,5 @@ export async function submitCustomOrder(input: CustomOrderInput): Promise<{ refe
     .single();
 
   if (error) throw new Error(error.message);
-  return { reference: data.reference };
+  return { reference: (data as { reference: string }).reference };
 }
