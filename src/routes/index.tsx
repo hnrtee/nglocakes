@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroCake from "@/assets/hero-cake.jpg";
 import { OrderTracker } from "@/components/OrderTracker";
+import { CustomOrderCTA } from "@/components/CustomOrderCTA";
 
 
 export const Route = createFileRoute("/")({

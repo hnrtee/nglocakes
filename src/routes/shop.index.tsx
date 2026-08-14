@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { CustomOrderCTA } from "@/components/CustomOrderCTA";
 import { cakesQueryOptions } from "@/lib/cakes";
 import { cakeImage } from "@/lib/cake-images";
 import { formatPrice } from "@/lib/format";
