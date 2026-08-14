@@ -134,7 +134,7 @@ function ShopPage() {
 
         {/* Flavour filter chips */}
         {flavours.length > 0 && (
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-nowrap gap-2 overflow-x-auto pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0 scrollbar-hide">
             {["all", ...flavours].map((f) => {
               const active = f === flavour;
               return (
@@ -144,7 +144,7 @@ function ShopPage() {
                   onClick={() => setSearch({ flavour: f })}
                   aria-pressed={active}
                   className={
-                    "rounded-full border px-4 py-2 text-sm transition-colors " +
+                    "shrink-0 rounded-full border px-4 py-2 text-sm transition-colors " +
                     (active
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card text-muted-foreground hover:border-primary hover:text-primary")
