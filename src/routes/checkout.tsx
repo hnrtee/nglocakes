@@ -40,13 +40,19 @@ function CheckoutPage() {
   const mutation = useMutation({
     mutationFn: submitOrder,
     onSuccess: (result) => {
-      setReference(result.reference);
       clear();
+      if (result.checkoutUrl) {
+        // Hand off to Stripe's hosted card page.
+        window.location.href = result.checkoutUrl;
+        return;
+      }
+      setReference(result.reference);
     },
     onError: (error: Error) => {
       toast.error(error.message || "We couldn't save your order. Please try again.");
     },
   });
+
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -75,16 +81,26 @@ function CheckoutPage() {
         <main className="mx-auto w-full max-w-2xl flex-1 px-5 py-20 text-center">
           <h1 className="font-display text-4xl text-crust">The oven is on</h1>
           <p className="mt-4 text-muted-foreground">
-            Your order is in. Keep this reference handy — we'll call you on the number you gave us to
-            confirm the details and payment.
+            Your order is in. Keep this reference handy — you can track it any time from the home
+            page, and we'll call you on the number you gave us to confirm payment.
           </p>
           <p className="mt-8 font-display text-3xl tracking-[0.2em] text-primary">{reference}</p>
-          <Link
-            to="/shop"
-            className="mt-10 inline-flex rounded-sm border border-border px-6 py-3 text-sm hover:border-primary"
-          >
-            Back to the shop
-          </Link>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/order/$reference"
+              params={{ reference }}
+              className="inline-flex rounded-sm bg-primary px-6 py-3 text-sm text-primary-foreground hover:bg-primary/90"
+            >
+              Track this order
+            </Link>
+            <Link
+              to="/shop"
+              className="inline-flex rounded-sm border border-border px-6 py-3 text-sm hover:border-primary"
+            >
+              Back to the shop
+            </Link>
+          </div>
+
         </main>
         <SiteFooter />
       </div>
@@ -145,7 +161,9 @@ function CheckoutPage() {
                 {mutation.isPending ? "Placing your order…" : "Place order"}
               </Button>
               <p className="text-xs text-muted-foreground">
-                No payment is taken here. We'll confirm your order and payment directly with you.
+                You'll be taken to a secure card payment page. If card payment isn't available,
+                we'll confirm payment with you directly.
+
               </p>
             </form>
 

@@ -1,9 +1,12 @@
+import { createCheckoutSession, stripeConfigured } from "./stripe.server";
+
 export type OrderInput = {
   customerName: string;
   phone: string;
   email?: string | undefined;
   deliveryDate: string;
   notes?: string | undefined;
+  origin: string;
   items: Array<{
     slug: string;
     size?: string | null | undefined;
@@ -16,17 +19,22 @@ export type OrderInput = {
  * Orders are written with the privileged client so the browser can never read
  * or forge customer records; the payload is validated and re-priced first.
  */
-async function client() {
+async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
 }
 
+const client = admin;
 
 /**
  * Prices are re-read from the database so the total can never be set by the
- * browser. Returns the saved order reference.
+ * browser. Returns the saved order reference and, when card payments are
+ * configured, a Stripe Checkout URL to send the customer to.
  */
-export async function placeOrder(input: OrderInput): Promise<{ reference: string }> {
+export async function placeOrder(
+  input: OrderInput,
+): Promise<{ reference: string; checkoutUrl: string | null }> {
+
   const supabase = await client();
   const slugs = [...new Set(input.items.map((item) => item.slug))];
 
@@ -71,5 +79,43 @@ export async function placeOrder(input: OrderInput): Promise<{ reference: string
     .insert(lines.map((line) => ({ ...line, order_id: order.id })));
   if (itemsError) throw new Error(itemsError.message);
 
-  return { reference: order.reference };
+  if (!stripeConfigured()) {
+    return { reference: order.reference, checkoutUrl: null };
+  }
+
+  const session = await createCheckoutSession({
+    reference: order.reference,
+    email: input.email ?? null,
+    origin: input.origin,
+    lines: lines.map((line) => ({
+      cakeName: line.cake_name,
+      size: line.size,
+      flavour: line.flavour,
+      quantity: line.quantity,
+      unitPrice: line.unit_price,
+    })),
+  });
+
+  await supabase
+    .from("orders")
+    .update({ stripe_session_id: session.id })
+    .eq("id", order.id);
+
+  return { reference: order.reference, checkoutUrl: session.url };
 }
+
+/** Marks an order paid from a verified Stripe event. */
+export async function markOrderPaid(reference: string, sessionId: string | null) {
+  const supabase = await admin();
+  const { error } = await supabase
+    .from("orders")
+    .update({
+      payment_status: "paid",
+      paid_at: new Date().toISOString(),
+      status: "confirmed",
+      ...(sessionId ? { stripe_session_id: sessionId } : {}),
+    })
+    .eq("reference", reference);
+  if (error) throw new Error(error.message);
+}
+

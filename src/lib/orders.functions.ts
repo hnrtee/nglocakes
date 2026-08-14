@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { placeOrder } from "./orders.server";
+
 
 const orderSchema = z.object({
   customerName: z.string().trim().min(2).max(120),
@@ -24,8 +26,11 @@ const orderSchema = z.object({
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => orderSchema.parse(data))
   .handler(async ({ data }) => {
+    const origin = new URL(getRequest().url).origin;
     return placeOrder({
+      origin,
       customerName: data.customerName,
+
       phone: data.phone,
       email: data.email ? data.email : undefined,
       deliveryDate: data.deliveryDate,

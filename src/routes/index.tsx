@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroCake from "@/assets/hero-cake.jpg";
+import { OrderTracker } from "@/components/OrderTracker";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -63,7 +65,12 @@ function Index() {
         <p className="mt-6 text-xs tracking-[0.2em] text-cream/60 uppercase">
           Order today · Baked fresh for your date
         </p>
+
+        <div className="mt-12 flex w-full justify-center">
+          <OrderTracker />
+        </div>
       </div>
     </main>
   );
 }
+
