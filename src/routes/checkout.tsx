@@ -40,13 +40,19 @@ function CheckoutPage() {
   const mutation = useMutation({
     mutationFn: submitOrder,
     onSuccess: (result) => {
-      setReference(result.reference);
       clear();
+      if (result.checkoutUrl) {
+        // Hand off to Stripe's hosted card page.
+        window.location.href = result.checkoutUrl;
+        return;
+      }
+      setReference(result.reference);
     },
     onError: (error: Error) => {
       toast.error(error.message || "We couldn't save your order. Please try again.");
     },
   });
+
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
