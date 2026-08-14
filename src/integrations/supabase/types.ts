@@ -59,6 +59,48 @@ export type Database = {
         }
         Relationships: []
       }
+      custom_orders: {
+        Row: {
+          budget: string | null
+          created_at: string
+          customer_name: string
+          delivery_date: string | null
+          description: string
+          email: string | null
+          id: string
+          occasion: string | null
+          phone: string
+          reference: string
+          status: string
+        }
+        Insert: {
+          budget?: string | null
+          created_at?: string
+          customer_name: string
+          delivery_date?: string | null
+          description: string
+          email?: string | null
+          id?: string
+          occasion?: string | null
+          phone: string
+          reference?: string
+          status?: string
+        }
+        Update: {
+          budget?: string | null
+          created_at?: string
+          customer_name?: string
+          delivery_date?: string | null
+          description?: string
+          email?: string | null
+          id?: string
+          occasion?: string | null
+          phone?: string
+          reference?: string
+          status?: string
+        }
+        Relationships: []
+      }
       order_items: {
         Row: {
           cake_id: string | null
