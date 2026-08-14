@@ -14,7 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      cakes: {
+        Row: {
+          created_at: string
+          description: string
+          display_order: number
+          flavours: string[]
+          id: string
+          image_key: string
+          is_available: boolean
+          name: string
+          price: number
+          sizes: string[]
+          slug: string
+          tagline: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string
+          display_order?: number
+          flavours?: string[]
+          id?: string
+          image_key?: string
+          is_available?: boolean
+          name: string
+          price?: number
+          sizes?: string[]
+          slug: string
+          tagline?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          display_order?: number
+          flavours?: string[]
+          id?: string
+          image_key?: string
+          is_available?: boolean
+          name?: string
+          price?: number
+          sizes?: string[]
+          slug?: string
+          tagline?: string
+        }
+        Relationships: []
+      }
+      order_items: {
+        Row: {
+          cake_id: string | null
+          cake_name: string
+          created_at: string
+          flavour: string | null
+          id: string
+          order_id: string
+          quantity: number
+          size: string | null
+          unit_price: number
+        }
+        Insert: {
+          cake_id?: string | null
+          cake_name: string
+          created_at?: string
+          flavour?: string | null
+          id?: string
+          order_id: string
+          quantity?: number
+          size?: string | null
+          unit_price?: number
+        }
+        Update: {
+          cake_id?: string | null
+          cake_name?: string
+          created_at?: string
+          flavour?: string | null
+          id?: string
+          order_id?: string
+          quantity?: number
+          size?: string | null
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_cake_id_fkey"
+            columns: ["cake_id"]
+            isOneToOne: false
+            referencedRelation: "cakes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          customer_name: string
+          delivery_date: string
+          email: string | null
+          id: string
+          notes: string | null
+          phone: string
+          reference: string
+          status: string
+          total: number
+        }
+        Insert: {
+          created_at?: string
+          customer_name: string
+          delivery_date: string
+          email?: string | null
+          id?: string
+          notes?: string | null
+          phone: string
+          reference?: string
+          status?: string
+          total?: number
+        }
+        Update: {
+          created_at?: string
+          customer_name?: string
+          delivery_date?: string
+          email?: string | null
+          id?: string
+          notes?: string | null
+          phone?: string
+          reference?: string
+          status?: string
+          total?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
