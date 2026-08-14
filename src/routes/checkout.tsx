@@ -161,7 +161,9 @@ function CheckoutPage() {
                 {mutation.isPending ? "Placing your order…" : "Place order"}
               </Button>
               <p className="text-xs text-muted-foreground">
-                No payment is taken here. We'll confirm your order and payment directly with you.
+                You'll be taken to a secure card payment page. If card payment isn't available,
+                we'll confirm payment with you directly.
+
               </p>
             </form>
 
