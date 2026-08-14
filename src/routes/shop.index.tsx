@@ -165,6 +165,13 @@ function ShopPage() {
         {visible.length === 0 ? (
           <div className="mt-14 rounded-[3rem] border border-dashed border-border bg-card px-8 py-16 text-center">
             <CustomOrderCTA variant="inline" />
+            <button
+              type="button"
+              onClick={() => setSearch({ q: "", flavour: "all" })}
+              className="mt-6 rounded-full border border-border bg-card px-6 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+            >
+              Clear filters
+            </button>
           </div>
         ) : (
           <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-10 lg:grid-cols-3">
