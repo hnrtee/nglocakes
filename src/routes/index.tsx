@@ -67,12 +67,12 @@ function Index() {
           Order today · Baked fresh for your date
         </p>
 
-        <div className="mt-12 flex w-full justify-center">
-          <OrderTracker />
-        </div>
-
         <div className="mt-12 w-full max-w-md">
           <CustomOrderCTA />
+        </div>
+
+        <div className="mt-12 flex w-full justify-center">
+          <OrderTracker />
         </div>
       </div>
     </main>
