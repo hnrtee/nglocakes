@@ -176,7 +176,7 @@ function ShopPage() {
             </button>
           </div>
         ) : (
-          <div className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-10 lg:grid-cols-3">
             {visible.map((cake) => (
               <Link
                 key={cake.id}
@@ -185,12 +185,12 @@ function ShopPage() {
                 className="group relative block"
               >
                 {/* Soft outer border for a hand-finished, layered look */}
-                <div className="absolute -inset-1 -z-10 rounded-[4rem] border border-border opacity-40" />
+                <div className="absolute -inset-1 -z-10 rounded-[2rem] sm:rounded-[4rem] border border-border opacity-40" />
 
                 {/* Main card with generous rounding and warm depth */}
-                <div className="relative overflow-hidden rounded-[3.5rem] border-[3px] border-cream bg-card p-3 shadow-[0_20px_50px_-12px_color-mix(in_oklab,var(--crust)_20%,transparent)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_25px_60px_-12px_color-mix(in_oklab,var(--crust)_25%,transparent)]">
+                <div className="relative overflow-hidden rounded-[1.5rem] sm:rounded-[3.5rem] border-[2px] sm:border-[3px] border-cream bg-card p-1.5 sm:p-3 shadow-[0_12px_30px_-8px_color-mix(in_oklab,var(--crust)_20%,transparent)] transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-[0_25px_60px_-12px_color-mix(in_oklab,var(--crust)_25%,transparent)]">
                   {/* Image container */}
-                  <div className="relative aspect-square overflow-hidden rounded-[2.5rem] bg-muted">
+                  <div className="relative aspect-square overflow-hidden rounded-[1rem] sm:rounded-[2.5rem] bg-muted">
                     <img
                       src={cakeImage(cake.image_key)}
                       alt={cake.name}
@@ -202,28 +202,28 @@ function ShopPage() {
                   </div>
 
                   {/* Content */}
-                  <div className="px-4 pb-6 pt-8 text-center">
+                  <div className="px-2 pb-3 pt-3 sm:px-4 sm:pb-6 sm:pt-8 text-center">
                     {/* Decorative divider lines */}
-                    <div className="mb-3 flex items-center justify-center">
-                      <span className="h-px w-8 bg-primary" />
-                      <span className="mx-2 text-xs font-medium uppercase tracking-[0.2em] text-primary">
+                    <div className="mb-2 sm:mb-3 flex items-center justify-center">
+                      <span className="h-px w-5 sm:w-8 bg-primary" />
+                      <span className="mx-1.5 sm:mx-2 text-[10px] sm:text-xs font-medium uppercase tracking-[0.15em] sm:tracking-[0.2em] text-primary">
                         Handmade
                       </span>
-                      <span className="h-px w-8 bg-primary" />
+                      <span className="h-px w-5 sm:w-8 bg-primary" />
                     </div>
 
-                    <h2 className="font-display text-2xl text-crust">{cake.name}</h2>
-                    <p className="mt-2 px-4 text-sm leading-relaxed text-muted-foreground">
+                    <h2 className="font-display text-base sm:text-2xl text-crust">{cake.name}</h2>
+                    <p className="mt-1 sm:mt-2 px-1 sm:px-4 text-xs sm:text-sm leading-relaxed text-muted-foreground line-clamp-2 sm:line-clamp-none">
                       {cake.tagline}
                     </p>
 
                     {/* Price and CTA with a dashed, label-like separator */}
-                    <div className="mt-6 flex items-center justify-between border-t border-dashed border-border pt-6">
-                      <span className="font-display text-xl text-primary">
+                    <div className="mt-3 sm:mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 sm:gap-0 border-t border-dashed border-border pt-3 sm:pt-6">
+                      <span className="font-display text-base sm:text-xl text-primary">
                         {formatPrice(cake.price)}
                       </span>
-                      <span className="rounded-full bg-primary px-5 py-2 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 transition-colors duration-300 group-hover:bg-primary/90">
-                        Choose options
+                      <span className="rounded-full bg-primary px-3 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 transition-colors duration-300 group-hover:bg-primary/90">
+                        Choose
                       </span>
                     </div>
                   </div>
