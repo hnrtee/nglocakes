@@ -12,21 +12,22 @@ const PER_PAGE = 6;
 const SORTS = ["featured", "price-asc", "price-desc", "name"] as const;
 
 type ShopSearch = {
-  q: string;
-  flavour: string;
-  sort: string;
-  page: number;
+  q?: string;
+  flavour?: string;
+  sort?: string;
+  page?: number;
 };
 
 export const Route = createFileRoute("/shop/")({
   validateSearch: (search: Record<string, unknown>): ShopSearch => ({
-    q: typeof search.q === "string" ? search.q : "",
-    flavour: typeof search.flavour === "string" ? search.flavour : "all",
-    sort: SORTS.includes(search.sort as (typeof SORTS)[number])
-      ? (search.sort as string)
+    q: typeof search["q"] === "string" ? search["q"] : "",
+    flavour: typeof search["flavour"] === "string" ? search["flavour"] : "all",
+    sort: SORTS.includes(search["sort"] as (typeof SORTS)[number])
+      ? (search["sort"] as string)
       : "featured",
-    page: Number(search.page) > 0 ? Math.floor(Number(search.page)) : 1,
+    page: Number(search["page"]) > 0 ? Math.floor(Number(search["page"])) : 1,
   }),
+
   head: () => ({
     meta: [
       { title: "Shop cakes — nglocakes" },
