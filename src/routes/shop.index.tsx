@@ -271,6 +271,10 @@ function ShopPage() {
             </button>
           </nav>
         )}
+
+        <div className="mt-16 sm:mt-24">
+          <CustomOrderCTA />
+        </div>
       </main>
       <SiteFooter />
     </div>
