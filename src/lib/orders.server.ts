@@ -27,7 +27,7 @@ async function client() {
  * browser. Returns the saved order reference.
  */
 export async function placeOrder(input: OrderInput): Promise<{ reference: string }> {
-  const supabase = client();
+  const supabase = await client();
   const slugs = [...new Set(input.items.map((item) => item.slug))];
 
   const { data: cakes, error: cakesError } = await supabase
