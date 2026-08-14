@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { CustomOrderCTA } from "@/components/CustomOrderCTA";
 import { cakesQueryOptions } from "@/lib/cakes";
 import { cakeImage } from "@/lib/cake-images";
 import { formatPrice } from "@/lib/format";
@@ -163,14 +164,11 @@ function ShopPage() {
 
         {visible.length === 0 ? (
           <div className="mt-14 rounded-[3rem] border border-dashed border-border bg-card px-8 py-16 text-center">
-            <h2 className="font-display text-2xl text-crust">Nothing matches that yet</h2>
-            <p className="mx-auto mt-3 max-w-sm text-sm text-muted-foreground">
-              Try another flavour or clear your search — we bake custom orders too.
-            </p>
+            <CustomOrderCTA variant="inline" />
             <button
               type="button"
               onClick={() => setSearch({ q: "", flavour: "all" })}
-              className="mt-6 rounded-full bg-primary px-6 py-2 text-sm font-medium text-primary-foreground"
+              className="mt-6 rounded-full border border-border bg-card px-6 py-2 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
             >
               Clear filters
             </button>
@@ -273,6 +271,10 @@ function ShopPage() {
             </button>
           </nav>
         )}
+
+        <div className="mt-16 sm:mt-24">
+          <CustomOrderCTA />
+        </div>
       </main>
       <SiteFooter />
     </div>

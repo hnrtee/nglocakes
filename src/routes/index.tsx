@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import heroCake from "@/assets/hero-cake.jpg";
 import { OrderTracker } from "@/components/OrderTracker";
+import { CustomOrderCTA } from "@/components/CustomOrderCTA";
 
 
 export const Route = createFileRoute("/")({
@@ -68,6 +69,10 @@ function Index() {
 
         <div className="mt-12 flex w-full justify-center">
           <OrderTracker />
+        </div>
+
+        <div className="mt-12 w-full max-w-md">
+          <CustomOrderCTA />
         </div>
       </div>
     </main>
