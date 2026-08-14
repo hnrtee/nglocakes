@@ -37,5 +37,9 @@ export async function submitCustomOrder(input: CustomOrderInput): Promise<{ refe
     .single();
 
   if (error) throw new Error(error.message);
-  return { reference: (data as { reference: string }).reference };
+
+  const row = data as unknown as { reference: string } | null;
+  if (!row?.reference) throw new Error("Could not create custom order reference");
+  return { reference: row.reference };
 }
+
