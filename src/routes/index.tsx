@@ -70,6 +70,10 @@ function Index() {
         <div className="mt-12 flex w-full justify-center">
           <OrderTracker />
         </div>
+
+        <div className="mt-12 w-full max-w-md">
+          <CustomOrderCTA />
+        </div>
       </div>
     </main>
   );
