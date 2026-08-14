@@ -55,14 +55,6 @@ function Index() {
           factory edges — just the kind of cake someone bakes because they love you.
         </p>
 
-        <Link
-          to="/shop"
-          className="mt-11 inline-flex items-center gap-3 rounded-sm bg-primary px-9 py-4 font-display text-lg text-primary-foreground shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-primary/90"
-        >
-          Open the shop
-          <span aria-hidden>→</span>
-        </Link>
-
         <p className="mt-6 text-xs tracking-[0.2em] text-cream/60 uppercase">
           Order today · Baked fresh for your date
         </p>
@@ -74,6 +66,7 @@ function Index() {
         <div className="mt-12 flex w-full justify-center">
           <OrderTracker />
         </div>
+
       </div>
     </main>
   );
