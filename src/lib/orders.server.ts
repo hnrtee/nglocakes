@@ -1,5 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-
 export type OrderInput = {
   customerName: string;
   phone: string;
@@ -14,15 +12,15 @@ export type OrderInput = {
   }>;
 };
 
-function client() {
-  const url = process.env["VITE_SUPABASE_URL"] ?? import.meta.env["VITE_SUPABASE_URL"];
-  const key =
-    process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ??
-    import.meta.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
-  return createClient(url as string, key as string, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+/**
+ * Orders are written with the privileged client so the browser can never read
+ * or forge customer records; the payload is validated and re-priced first.
+ */
+async function client() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
 }
+
 
 /**
  * Prices are re-read from the database so the total can never be set by the
