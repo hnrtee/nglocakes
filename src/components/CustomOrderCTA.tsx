@@ -23,21 +23,33 @@ export function CustomOrderCTA({
     </>
   );
 
-  const cta = (
-    <a
-      href="mailto:hello@nglocakes.com?subject=Custom%20cake%20order%20request"
+  const customCta = (
+    <Link
+      to="/custom-order"
       className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:-translate-y-0.5 hover:bg-primary/90"
     >
       Request a custom cake
       <span aria-hidden>→</span>
-    </a>
+    </Link>
+  );
+
+  const shopCta = (
+    <Link
+      to="/shop"
+      className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-6 py-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+    >
+      Open the shop
+    </Link>
   );
 
   if (variant === "inline") {
     return (
       <div className={className}>
         {body}
-        <div className="mt-6">{cta}</div>
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
+          {customCta}
+          {shopCta}
+        </div>
       </div>
     );
   }
@@ -47,7 +59,10 @@ export function CustomOrderCTA({
       <div className="absolute -inset-1 -z-10 rounded-[4rem] border border-border opacity-40" />
       <div className="rounded-[3.5rem] border-[3px] border-cream bg-card p-10 text-center shadow-[0_20px_50px_-12px_color-mix(in_oklab,var(--crust)_20%,transparent)]">
         {body}
-        <div className="mt-8">{cta}</div>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          {customCta}
+          {shopCta}
+        </div>
       </div>
     </div>
   );
