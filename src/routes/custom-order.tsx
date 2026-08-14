@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -31,6 +32,7 @@ export const Route = createFileRoute("/custom-order")({
 });
 
 function CustomOrderPage() {
+  const submitCustomOrder = useServerFn(createCustomOrder);
   const [submitted, setSubmitted] = useState(false);
   const [reference, setReference] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -43,14 +45,16 @@ function CustomOrderPage() {
     const formData = new FormData(form);
 
     try {
-      const result = await createCustomOrder({
-        customerName: String(formData.get("customerName")),
-        phone: String(formData.get("phone")),
-        email: String(formData.get("email")),
-        occasion: String(formData.get("occasion")),
-        description: String(formData.get("description")),
-        budget: String(formData.get("budget")),
-        deliveryDate: String(formData.get("deliveryDate")),
+      const result = await submitCustomOrder({
+        data: {
+          customerName: String(formData.get("customerName")),
+          phone: String(formData.get("phone")),
+          email: String(formData.get("email")),
+          occasion: String(formData.get("occasion")),
+          description: String(formData.get("description")),
+          budget: String(formData.get("budget")),
+          deliveryDate: String(formData.get("deliveryDate")),
+        },
       });
 
       setReference(result.reference);
@@ -62,6 +66,7 @@ function CustomOrderPage() {
       setIsSubmitting(false);
     }
   }
+
 
   return (
     <div className="flex min-h-screen flex-col">
