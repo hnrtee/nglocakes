@@ -71,5 +71,43 @@ export async function placeOrder(input: OrderInput): Promise<{ reference: string
     .insert(lines.map((line) => ({ ...line, order_id: order.id })));
   if (itemsError) throw new Error(itemsError.message);
 
-  return { reference: order.reference };
+  if (!stripeConfigured()) {
+    return { reference: order.reference, checkoutUrl: null };
+  }
+
+  const session = await createCheckoutSession({
+    reference: order.reference,
+    email: input.email ?? null,
+    origin: input.origin,
+    lines: lines.map((line) => ({
+      cakeName: line.cake_name,
+      size: line.size,
+      flavour: line.flavour,
+      quantity: line.quantity,
+      unitPrice: line.unit_price,
+    })),
+  });
+
+  await supabase
+    .from("orders")
+    .update({ stripe_session_id: session.id })
+    .eq("id", order.id);
+
+  return { reference: order.reference, checkoutUrl: session.url };
 }
+
+/** Marks an order paid from a verified Stripe event. */
+export async function markOrderPaid(reference: string, sessionId: string | null) {
+  const supabase = await admin();
+  const { error } = await supabase
+    .from("orders")
+    .update({
+      payment_status: "paid",
+      paid_at: new Date().toISOString(),
+      status: "confirmed",
+      ...(sessionId ? { stripe_session_id: sessionId } : {}),
+    })
+    .eq("reference", reference);
+  if (error) throw new Error(error.message);
+}
+
