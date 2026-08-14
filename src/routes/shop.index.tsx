@@ -56,7 +56,12 @@ export const Route = createFileRoute("/shop/")({
 
 function ShopPage() {
   const { data: cakes } = useSuspenseQuery(cakesQueryOptions());
-  const { q, flavour, sort, page } = Route.useSearch();
+  const search = Route.useSearch();
+  const q = search.q ?? "";
+  const flavour = search.flavour ?? "all";
+  const sort = search.sort ?? "featured";
+  const page = search.page ?? 1;
+
   const navigate = useNavigate({ from: "/shop/" });
 
   const setSearch = (patch: Partial<ShopSearch>) =>
