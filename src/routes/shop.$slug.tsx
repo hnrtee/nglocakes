@@ -70,14 +70,22 @@ function CakePage() {
         </Link>
 
         <div className="mt-8 grid gap-12 lg:grid-cols-2">
-          <div className="grain overflow-hidden rounded-sm border border-border bg-card">
-            <img
-              src={cakeImage(cake.image_key)}
-              alt={cake.name}
-              width={800}
-              height={800}
-              className="aspect-square w-full object-cover"
-            />
+          <div className="relative">
+            {/* Soft outer border for a hand-finished, layered look */}
+            <div className="absolute -inset-1 -z-10 rounded-[2.5rem] sm:rounded-[4rem] border border-border opacity-40" />
+
+            {/* Main image frame matching the product cards */}
+            <div className="grain overflow-hidden rounded-[2rem] sm:rounded-[3.5rem] border-[2px] sm:border-[3px] border-cream bg-card p-1.5 sm:p-3">
+              <div className="overflow-hidden rounded-[1.5rem] sm:rounded-[2.5rem] bg-muted">
+                <img
+                  src={cakeImage(cake.image_key)}
+                  alt={cake.name}
+                  width={800}
+                  height={800}
+                  className="aspect-square w-full object-cover"
+                />
+              </div>
+            </div>
           </div>
 
           <div>
