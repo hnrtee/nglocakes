@@ -26,7 +26,9 @@ const orderSchema = z.object({
 export const createOrder = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => orderSchema.parse(data))
   .handler(async ({ data }) => {
+    const origin = new URL(getRequest().url).origin;
     return placeOrder({
+
       customerName: data.customerName,
       phone: data.phone,
       email: data.email ? data.email : undefined,
