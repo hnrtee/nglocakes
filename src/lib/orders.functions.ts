@@ -28,8 +28,9 @@ export const createOrder = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const origin = new URL(getRequest().url).origin;
     return placeOrder({
-
+      origin,
       customerName: data.customerName,
+
       phone: data.phone,
       email: data.email ? data.email : undefined,
       deliveryDate: data.deliveryDate,
