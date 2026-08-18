@@ -34,7 +34,9 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
 
         const event = JSON.parse(payload) as {
           type?: string;
-          data?: { object?: { id?: string; client_reference_id?: string; payment_status?: string } };
+          data?: {
+            object?: { id?: string; client_reference_id?: string; payment_status?: string };
+          };
         };
 
         if (event.type === "checkout.session.completed") {

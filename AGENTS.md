@@ -1,10 +1,7 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
+# Project notes
+
+This app is detached from Lovable Cloud and should work as a local project using your own services and environment variables.
+
+- Prefer personal Supabase credentials in a local .env file.
+- Keep commit history clean and avoid force-pushing on shared repositories.
+- The app includes a local fallback store so storefront flows can still work without external services during local iteration.

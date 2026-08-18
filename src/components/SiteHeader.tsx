@@ -11,9 +11,18 @@ export function SiteHeader() {
         <Link to="/" className="font-display text-xl tracking-tight text-crust">
           nglo<span className="text-primary">cakes</span>
         </Link>
-        <nav className="flex items-center gap-6 text-sm">
-          <Link to="/shop" className="transition-colors hover:text-primary">
-            Shop
+        <nav className="flex items-center gap-3 text-sm sm:gap-6">
+          <Link
+            to="/custom-order"
+            className="rounded-full bg-primary px-3 py-2 font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4"
+          >
+            Custom cakes
+          </Link>
+          <Link to="/shop" className="hidden transition-colors hover:text-primary sm:inline">
+            Loaves & tasting
+          </Link>
+          <Link to="/admin" className="hidden transition-colors hover:text-primary md:inline">
+            Admin
           </Link>
           <Link to="/cart" className="flex items-center gap-2 transition-colors hover:text-primary">
             <ShoppingBasket className="size-4" aria-hidden />

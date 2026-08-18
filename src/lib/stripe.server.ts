@@ -63,7 +63,7 @@ export async function createCheckoutSession(args: {
   args.lines.forEach((line, index) => {
     const detail = [line.size, line.flavour].filter(Boolean).join(" · ");
     body.set(`line_items[${index}][quantity]`, String(line.quantity));
-    body.set(`line_items[${index}][price_data][currency]`, "ngn");
+    body.set(`line_items[${index}][price_data][currency]`, "usd");
     body.set(
       `line_items[${index}][price_data][unit_amount]`,
       String(Math.round(line.unitPrice * 100)),

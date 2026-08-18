@@ -10,10 +10,9 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportRuntimeError } from "../lib/runtime-error-reporting";
 import { CartProvider } from "../lib/cart";
 import { Toaster } from "../components/ui/sonner";
-
 
 function NotFoundComponent() {
   return (
@@ -41,7 +40,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportRuntimeError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -83,7 +82,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "nglocakes — Home-baked cakes, made to order" },
       {
         name: "description",
-        content: "Small-batch home-baked cakes, made to order for birthdays, weddings and quiet Tuesdays.",
+        content:
+          "Small-batch home-baked cakes, made to order for birthdays, weddings and quiet Tuesdays.",
       },
       { name: "author", content: "nglocakes" },
       { property: "og:type", content: "website" },
@@ -137,4 +137,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-

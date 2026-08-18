@@ -1,0 +1,42 @@
+- generic [active] [ref=e1]:
+    - generic [ref=e54]:
+        - banner [ref=e55]:
+            - generic [ref=e56]:
+                - link "nglocakes" [ref=e57] [cursor=pointer]:
+                    - /url: /
+                - navigation [ref=e58]:
+                    - link "Custom cakes" [ref=e59] [cursor=pointer]:
+                        - /url: /custom-order
+                    - link "Loaves & tasting" [ref=e60] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Admin" [ref=e61] [cursor=pointer]:
+                        - /url: /admin
+                    - link "Basket (1)" [ref=e62] [cursor=pointer]:
+                        - /url: /cart
+        - main [ref=e70]:
+            - heading "Your basket" [level=1] [ref=e71]
+            - list [ref=e72]:
+                - listitem [ref=e73]:
+                    - img "Cake Loaf" [ref=e74]
+                    - generic [ref=e75]:
+                        - paragraph [ref=e76]: Cake Loaf
+                        - paragraph [ref=e77]: Standard loaf · Vanilla
+                        - generic [ref=e78]:
+                            - generic [ref=e79]:
+                                - button "Decrease quantity of Cake Loaf" [ref=e80]: −
+                                - generic [ref=e81]: "1"
+                                - button "Increase quantity of Cake Loaf" [ref=e82]: +
+                            - button "Remove" [ref=e83]
+                    - paragraph [ref=e84]: $120
+            - generic [ref=e85]:
+                - paragraph [ref=e86]: Total $120
+                - generic [ref=e87]:
+                    - link "Keep browsing" [ref=e88] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Continue to checkout" [ref=e89] [cursor=pointer]:
+                        - /url: /checkout
+        - contentinfo [ref=e90]:
+            - generic [ref=e91]:
+                - paragraph [ref=e92]: nglocakes
+                - paragraph [ref=e93]: Baked to order in small batches. Lagos, Nigeria.
+    - region "Notifications alt+T"

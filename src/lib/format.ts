@@ -1,9 +1,10 @@
-const naira = new Intl.NumberFormat("en-NG", {
+const usd = new Intl.NumberFormat("en-US", {
   style: "currency",
-  currency: "NGN",
-  maximumFractionDigits: 0,
+  currency: "USD",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
 export function formatPrice(amount: number): string {
-  return naira.format(amount);
+  return usd.format(amount);
 }

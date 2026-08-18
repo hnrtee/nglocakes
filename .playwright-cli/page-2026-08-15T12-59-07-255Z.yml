@@ -1,0 +1,42 @@
+- generic [active] [ref=e1]:
+    - generic [ref=e123]:
+        - banner [ref=e124]:
+            - generic [ref=e125]:
+                - link "nglocakes" [ref=e126] [cursor=pointer]:
+                    - /url: /
+                - navigation [ref=e127]:
+                    - link "Custom cakes" [ref=e128] [cursor=pointer]:
+                        - /url: /custom-order
+                    - link "Loaves & tasting" [ref=e129] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Admin" [ref=e130] [cursor=pointer]:
+                        - /url: /admin
+                    - link "Basket (1)" [ref=e131] [cursor=pointer]:
+                        - /url: /cart
+        - main [ref=e139]:
+            - heading "Your basket" [level=1] [ref=e140]
+            - list [ref=e141]:
+                - listitem [ref=e142]:
+                    - img "Cake Loaf" [ref=e143]
+                    - generic [ref=e144]:
+                        - paragraph [ref=e145]: Cake Loaf
+                        - paragraph [ref=e146]: Standard loaf · Vanilla
+                        - generic [ref=e147]:
+                            - generic [ref=e148]:
+                                - button "Decrease quantity of Cake Loaf" [ref=e149]: −
+                                - generic [ref=e150]: "1"
+                                - button "Increase quantity of Cake Loaf" [ref=e151]: +
+                            - button "Remove" [ref=e152]
+                    - paragraph [ref=e153]: ₦12,000
+            - generic [ref=e154]:
+                - paragraph [ref=e155]: Total ₦12,000
+                - generic [ref=e156]:
+                    - link "Keep browsing" [ref=e157] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Continue to checkout" [ref=e158] [cursor=pointer]:
+                        - /url: /checkout
+        - contentinfo [ref=e159]:
+            - generic [ref=e160]:
+                - paragraph [ref=e161]: nglocakes
+                - paragraph [ref=e162]: Baked to order in small batches. Lagos, Nigeria.
+    - region "Notifications alt+T"

@@ -1,0 +1,50 @@
+- main [ref=f1e2]:
+    - generic [ref=f1e6]:
+        - img "PayPal Logo" [ref=f1e8]
+        - heading "Pay with PayPal" [level=1] [ref=f1e9]
+        - paragraph [ref=f1e10]: Enter your email address to get started.
+        - generic [ref=f1e11]:
+            - generic [ref=f1e13]:
+                - generic [ref=f1e14]:
+                    - generic [ref=f1e16]:
+                        - textbox "Email or mobile number" [ref=f1e17]
+                        - generic: Email or mobile number
+                    - link "Forgot email?" [ref=f1e18] [cursor=pointer]:
+                        - /url: /authflow/email-recovery/?contextId=2YR565611E2694244&redirectUri=%252Fsignin%253Fintent%253Dcheckout%2526ctxId%253Dxo_ctx_2YR565611E2694244%2526returnUri%253D%25252Fwebapps%25252Fhermes%2526state%253D%25253Fflow%25253D1-P%252526ulReturn%25253Dtrue%252526token%25253D2YR565611E2694244%252526ssrt%25253D1786799136660%252526rcache%25253D1%252526useraction%25253DPAY%252526cookieBannerVariant%25253Dhidden%2526locale.x%253Den_US%2526country.x%253DUS%2526flowId%253D2YR565611E2694244%2526sso%253Dtrue
+                - button "Next" [ref=f1e20] [cursor=pointer]
+            - generic [ref=f1e21]:
+                - generic [ref=f1e22]: or
+                - button "Create an Account" [ref=f1e23] [cursor=pointer]
+            - generic [ref=f1e27]:
+                - link "Cancel and return to nglocakes" [ref=f1e29] [cursor=pointer]:
+                    - /url: http://127.0.0.1:5173/order/NG-L5BEOL?cancelled=1&provider=paypal&token=2YR565611E2694244
+                - list [ref=f1e31]:
+                    - listitem [ref=f1e32]:
+                        - link "English" [ref=f1e33] [cursor=pointer]:
+                            - /url: /signin?intent=checkout&ctxId=xo_ctx_2YR565611E2694244&returnUri=%2Fwebapps%2Fhermes&state=%3Fflow%3D1-P%26ulReturn%3Dtrue%26token%3D2YR565611E2694244%26ssrt%3D1786799136660%26rcache%3D1%26useraction%3DPAY%26cookieBannerVariant%3Dhidden&flowId=2YR565611E2694244&country.x=US&locale.x=en_US&langTgl=en
+                    - listitem [ref=f1e34]:
+                        - link "Français" [ref=f1e35] [cursor=pointer]:
+                            - /url: /signin?intent=checkout&ctxId=xo_ctx_2YR565611E2694244&returnUri=%2Fwebapps%2Fhermes&state=%3Fflow%3D1-P%26ulReturn%3Dtrue%26token%3D2YR565611E2694244%26ssrt%3D1786799136660%26rcache%3D1%26useraction%3DPAY%26cookieBannerVariant%3Dhidden&flowId=2YR565611E2694244&country.x=US&locale.x=fr_XC&langTgl=fr
+                    - listitem [ref=f1e36]:
+                        - link "Español" [ref=f1e37] [cursor=pointer]:
+                            - /url: /signin?intent=checkout&ctxId=xo_ctx_2YR565611E2694244&returnUri=%2Fwebapps%2Fhermes&state=%3Fflow%3D1-P%26ulReturn%3Dtrue%26token%3D2YR565611E2694244%26ssrt%3D1786799136660%26rcache%3D1%26useraction%3DPAY%26cookieBannerVariant%3Dhidden&flowId=2YR565611E2694244&country.x=US&locale.x=es_XC&langTgl=es
+                    - listitem [ref=f1e38]:
+                        - link "中文" [ref=f1e39] [cursor=pointer]:
+                            - /url: /signin?intent=checkout&ctxId=xo_ctx_2YR565611E2694244&returnUri=%2Fwebapps%2Fhermes&state=%3Fflow%3D1-P%26ulReturn%3Dtrue%26token%3D2YR565611E2694244%26ssrt%3D1786799136660%26rcache%3D1%26useraction%3DPAY%26cookieBannerVariant%3Dhidden&flowId=2YR565611E2694244&country.x=US&locale.x=zh_XC&langTgl=zh
+    - contentinfo [ref=f1e40]:
+        - list [ref=f1e42]:
+            - listitem [ref=f1e43]:
+                - link "Contact Us" [ref=f1e44] [cursor=pointer]:
+                    - /url: /us/smarthelp/contact-us
+            - listitem [ref=f1e45]:
+                - link "Privacy" [ref=f1e46] [cursor=pointer]:
+                    - /url: /us/webapps/mpp/ua/privacy-full
+            - listitem [ref=f1e47]:
+                - link "Legal" [ref=f1e48] [cursor=pointer]:
+                    - /url: /us/webapps/mpp/ua/legalhub-full
+            - listitem [ref=f1e49]:
+                - link "Policy Updates" [ref=f1e50] [cursor=pointer]:
+                    - /url: /us/webapps/mpp/ua/upcoming-policies-full
+            - listitem [ref=f1e51]:
+                - link "Worldwide" [ref=f1e52] [cursor=pointer]:
+                    - /url: /us/webapps/mpp/country-worldwide

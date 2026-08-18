@@ -18,7 +18,9 @@ export const Route = createFileRoute("/shop/$slug")({
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
-      return { meta: [{ title: "Cake not found — nglocakes" }, { name: "robots", content: "noindex" }] };
+      return {
+        meta: [{ title: "Cake not found — nglocakes" }, { name: "robots", content: "noindex" }],
+      };
     }
     const { cake } = loaderData;
     return {
@@ -40,15 +42,19 @@ function CakePage() {
   const { addItem } = useCart();
   const navigate = useNavigate();
 
-  const [size, setSize] = useState<string | null>(cake.sizes[0] ?? null);
-  const [flavour, setFlavour] = useState<string | null>(cake.flavours[0] ?? null);
+  const isTasterBox = cake.product_type === "taster_box";
+  const [size] = useState<string | null>(cake.sizes[0] ?? null);
+  const [flavour, setFlavour] = useState<string | null>(
+    isTasterBox ? null : (cake.flavours[0] ?? null),
+  );
   const [quantity, setQuantity] = useState(1);
+  const selectedImage = flavour ? (cake.flavour_images[flavour] ?? cake.image_key) : cake.image_key;
 
   function add(goToBasket: boolean) {
     addItem({
       slug: cake.slug,
       name: cake.name,
-      imageKey: cake.image_key,
+      imageKey: selectedImage,
       unitPrice: Number(cake.price),
       size,
       flavour,
@@ -78,8 +84,8 @@ function CakePage() {
             <div className="grain overflow-hidden rounded-[2rem] sm:rounded-[3.5rem] border-[2px] sm:border-[3px] border-cream bg-card p-1.5 sm:p-3">
               <div className="overflow-hidden rounded-[1.5rem] sm:rounded-[2.5rem] bg-muted">
                 <img
-                  src={cakeImage(cake.image_key)}
-                  alt={cake.name}
+                  src={cakeImage(selectedImage)}
+                  alt={flavour ? `${flavour} ${cake.name}` : cake.name}
                   width={800}
                   height={800}
                   className="aspect-square w-full object-cover"
@@ -94,31 +100,14 @@ function CakePage() {
             <p className="mt-5 font-display text-2xl text-primary">{formatPrice(cake.price)}</p>
             <p className="mt-6 leading-relaxed text-foreground/90">{cake.description}</p>
 
-            {cake.sizes.length > 0 && (
-              <fieldset className="mt-8">
-                <legend className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
-                  Size
-                </legend>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {cake.sizes.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      onClick={() => setSize(option)}
-                      className={`rounded-sm border px-4 py-2 text-sm transition-colors ${
-                        size === option
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-card hover:border-primary"
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  ))}
-                </div>
-              </fieldset>
+            {size && (
+              <div className="mt-8 rounded-2xl border border-border bg-card px-5 py-4">
+                <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">Size</p>
+                <p className="mt-1 font-medium text-crust">{size}</p>
+              </div>
             )}
 
-            {cake.flavours.length > 0 && (
+            {!isTasterBox && cake.flavours.length > 0 && (
               <fieldset className="mt-6">
                 <legend className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
                   Flavour
@@ -140,6 +129,27 @@ function CakePage() {
                   ))}
                 </div>
               </fieldset>
+            )}
+
+            {isTasterBox && cake.flavours.length > 0 && (
+              <div className="mt-6">
+                <p className="text-xs tracking-[0.2em] text-muted-foreground uppercase">
+                  Inside your box
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {cake.flavours.map((option) => (
+                    <span
+                      key={option}
+                      className="rounded-full border border-border bg-card px-4 py-2 text-sm text-crust"
+                    >
+                      {option}
+                    </span>
+                  ))}
+                </div>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  Every listed flavour is included — there is nothing else to choose.
+                </p>
+              </div>
             )}
 
             <div className="mt-8 flex items-center gap-4">
@@ -171,12 +181,7 @@ function CakePage() {
               <Button size="lg" className="rounded-sm" onClick={() => add(false)}>
                 Add to basket
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="rounded-sm"
-                onClick={() => add(true)}
-              >
+              <Button size="lg" variant="outline" className="rounded-sm" onClick={() => add(true)}>
                 Add and check out
               </Button>
             </div>

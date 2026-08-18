@@ -48,10 +48,7 @@ function CartPage() {
           <>
             <ul className="mt-10 divide-y divide-border border-y border-border">
               {items.map((item, index) => (
-                <li
-                  key={`${item.slug}-${item.size}-${item.flavour}`}
-                  className="flex gap-4 py-5"
-                >
+                <li key={`${item.slug}-${item.size}-${item.flavour}`} className="flex gap-4 py-5">
                   <img
                     src={cakeImage(item.imageKey)}
                     alt={item.name}

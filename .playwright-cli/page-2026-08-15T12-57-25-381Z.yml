@@ -1,0 +1,60 @@
+- generic [active] [ref=e1]:
+    - generic [ref=e2]:
+        - banner [ref=e3]:
+            - generic [ref=e4]:
+                - link "nglocakes" [ref=e5] [cursor=pointer]:
+                    - /url: /
+                - navigation [ref=e6]:
+                    - link "Custom cakes" [ref=e7] [cursor=pointer]:
+                        - /url: /custom-order
+                    - link "Loaves & tasting" [ref=e8] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Admin" [ref=e9] [cursor=pointer]:
+                        - /url: /admin
+                    - link "Basket" [ref=e10] [cursor=pointer]:
+                        - /url: /cart
+        - main [ref=e18]:
+            - generic [ref=e19]:
+                - paragraph [ref=e20]: From our kitchen
+                - heading "Two lovely ways to taste nglocakes" [level=1] [ref=e21]
+                - paragraph [ref=e22]: Start with the whole flavour table or settle into a generous loaf. Every order is mixed, baked and packed by hand.
+            - generic [ref=e23]:
+                - link [ref=e24] [cursor=pointer]:
+                    - /url: /shop/cake-loaf
+                    - generic [ref=e25]:
+                        - img "Cake Loaf" [ref=e26]
+                        - generic [ref=e27]: Choose your flavour
+                    - generic [ref=e31]:
+                        - generic [ref=e32]:
+                            - generic [ref=e33]:
+                                - heading "Cake Loaf" [level=2] [ref=e34]
+                                - paragraph [ref=e35]: A soft, generous loaf baked for sharing — or keeping close.
+                            - paragraph [ref=e36]: ₦12,000
+                        - generic [ref=e37]:
+                            - paragraph [ref=e38]: 4 flavours available
+                            - generic [ref=e39]: Choose
+                - link [ref=e42] [cursor=pointer]:
+                    - /url: /shop/taster-box
+                    - generic [ref=e43]:
+                        - img "Taster Box" [ref=e44]
+                        - generic [ref=e45]: Taste them all
+                    - generic [ref=e50]:
+                        - generic [ref=e51]:
+                            - generic [ref=e52]:
+                                - heading "Taster Box" [level=2] [ref=e53]
+                                - paragraph [ref=e54]: All our favourite flavours, gathered into one beautiful box.
+                            - paragraph [ref=e55]: ₦15,000
+                        - generic [ref=e56]:
+                            - paragraph [ref=e57]: 6 flavours included
+                            - generic [ref=e58]: Choose
+            - generic [ref=e62]:
+                - paragraph [ref=e63]: Made for your moment
+                - heading "Have a celebration cake in mind?" [level=2] [ref=e64]
+                - paragraph [ref=e65]: Custom cakes are the heart of our kitchen. Bring us the occasion, the colours and the feeling.
+                - link "Design a custom cake" [ref=e66] [cursor=pointer]:
+                    - /url: /custom-order
+        - contentinfo [ref=e67]:
+            - generic [ref=e68]:
+                - paragraph [ref=e69]: nglocakes
+                - paragraph [ref=e70]: Baked to order in small batches. Lagos, Nigeria.
+    - region "Notifications alt+T"

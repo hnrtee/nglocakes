@@ -1,4 +1,12 @@
 import { createCheckoutSession, stripeConfigured } from "./stripe.server";
+import { createPayPalOrder, paypalConfigured } from "./paypal.server";
+import {
+  createLocalOrder,
+  getFallbackCakes,
+  hasSupabaseConfig,
+  markLocalOrderPaid,
+  updateLocalOrderPaymentSession,
+} from "@/lib/local-store";
 
 export type OrderInput = {
   customerName: string;
@@ -7,6 +15,7 @@ export type OrderInput = {
   deliveryDate: string;
   notes?: string | undefined;
   origin: string;
+  paymentMethod?: "stripe" | "paypal" | "manual";
   items: Array<{
     slug: string;
     size?: string | null | undefined;
@@ -34,25 +43,90 @@ const client = admin;
 export async function placeOrder(
   input: OrderInput,
 ): Promise<{ reference: string; checkoutUrl: string | null }> {
+  if (!hasSupabaseConfig()) {
+    const saved = createLocalOrder({
+      customerName: input.customerName,
+      phone: input.phone,
+      email: input.email,
+      deliveryDate: input.deliveryDate,
+      notes: input.notes,
+      items: input.items,
+    });
+    const catalogue = new Map(getFallbackCakes().map((cake) => [cake.slug, cake]));
+    const localLines = input.items.map((item) => {
+      const cake = catalogue.get(item.slug);
+      if (!cake) throw new Error(`"${item.slug}" is no longer available`);
+      return {
+        cakeName: cake.name,
+        size: item.size ?? cake.sizes[0] ?? null,
+        flavour: cake.product_type === "taster_box" ? null : (item.flavour ?? null),
+        quantity: item.quantity,
+        unitPrice: Number(cake.price),
+      };
+    });
+
+    if (input.paymentMethod === "manual") return saved;
+
+    if (input.paymentMethod === "stripe" && stripeConfigured()) {
+      const session = await createCheckoutSession({
+        reference: saved.reference,
+        email: input.email ?? null,
+        origin: input.origin,
+        lines: localLines,
+      });
+      updateLocalOrderPaymentSession(saved.reference, session.id);
+      return { reference: saved.reference, checkoutUrl: session.url };
+    }
+
+    if (paypalConfigured()) {
+      const paypalOrder = await createPayPalOrder({
+        reference: saved.reference,
+        email: input.email ?? null,
+        origin: input.origin,
+        lines: localLines.map((line) => ({ name: line.cakeName, ...line })),
+      });
+      updateLocalOrderPaymentSession(saved.reference, paypalOrder.id);
+      return { reference: saved.reference, checkoutUrl: paypalOrder.approveUrl };
+    }
+
+    if (stripeConfigured()) {
+      const session = await createCheckoutSession({
+        reference: saved.reference,
+        email: input.email ?? null,
+        origin: input.origin,
+        lines: localLines,
+      });
+      updateLocalOrderPaymentSession(saved.reference, session.id);
+      return { reference: saved.reference, checkoutUrl: session.url };
+    }
+
+    return saved;
+  }
 
   const supabase = await client();
   const slugs = [...new Set(input.items.map((item) => item.slug))];
 
   const { data: cakes, error: cakesError } = await supabase
     .from("cakes")
-    .select("id, name, slug, price")
+    .select("id, name, slug, price, sizes, flavours, product_type, is_available")
     .in("slug", slugs);
   if (cakesError) throw new Error(cakesError.message);
 
   const bySlug = new Map((cakes ?? []).map((cake) => [cake.slug, cake]));
   const lines = input.items.map((item) => {
     const cake = bySlug.get(item.slug);
-    if (!cake) throw new Error(`"${item.slug}" is no longer available`);
+    if (!cake || !cake.is_available) throw new Error(`"${item.slug}" is no longer available`);
+    const size = item.size ?? cake.sizes[0] ?? null;
+    if (size && !cake.sizes.includes(size)) throw new Error(`Invalid size for ${cake.name}`);
+    const flavour = cake.product_type === "taster_box" ? null : item.flavour;
+    if (cake.product_type === "loaf" && (!flavour || !cake.flavours.includes(flavour))) {
+      throw new Error(`Choose an available flavour for ${cake.name}`);
+    }
     return {
       cake_id: cake.id,
       cake_name: cake.name,
-      size: item.size ?? null,
-      flavour: item.flavour ?? null,
+      size,
+      flavour: flavour ?? null,
       quantity: item.quantity,
       unit_price: Number(cake.price),
     };
@@ -79,33 +153,97 @@ export async function placeOrder(
     .insert(lines.map((line) => ({ ...line, order_id: order.id })));
   if (itemsError) throw new Error(itemsError.message);
 
-  if (!stripeConfigured()) {
+  if (input.paymentMethod === "manual") {
     return { reference: order.reference, checkoutUrl: null };
   }
 
-  const session = await createCheckoutSession({
-    reference: order.reference,
-    email: input.email ?? null,
-    origin: input.origin,
-    lines: lines.map((line) => ({
-      cakeName: line.cake_name,
-      size: line.size,
-      flavour: line.flavour,
-      quantity: line.quantity,
-      unitPrice: line.unit_price,
-    })),
-  });
+  const preferredMethod = input.paymentMethod ?? (stripeConfigured() ? "stripe" : "paypal");
 
-  await supabase
-    .from("orders")
-    .update({ stripe_session_id: session.id })
-    .eq("id", order.id);
+  if (preferredMethod === "stripe" && stripeConfigured()) {
+    const session = await createCheckoutSession({
+      reference: order.reference,
+      email: input.email ?? null,
+      origin: input.origin,
+      lines: lines.map((line) => ({
+        cakeName: line.cake_name,
+        size: line.size,
+        flavour: line.flavour,
+        quantity: line.quantity,
+        unitPrice: line.unit_price,
+      })),
+    });
 
-  return { reference: order.reference, checkoutUrl: session.url };
+    await supabase.from("orders").update({ stripe_session_id: session.id }).eq("id", order.id);
+
+    return { reference: order.reference, checkoutUrl: session.url };
+  }
+
+  if (preferredMethod === "paypal" && paypalConfigured()) {
+    const paypalOrder = await createPayPalOrder({
+      reference: order.reference,
+      email: input.email ?? null,
+      origin: input.origin,
+      lines: lines.map((line) => ({
+        name: line.cake_name,
+        size: line.size,
+        flavour: line.flavour,
+        quantity: line.quantity,
+        unitPrice: line.unit_price,
+      })),
+    });
+
+    await supabase.from("orders").update({ stripe_session_id: paypalOrder.id }).eq("id", order.id);
+
+    return { reference: order.reference, checkoutUrl: paypalOrder.approveUrl };
+  }
+
+  if (stripeConfigured()) {
+    const session = await createCheckoutSession({
+      reference: order.reference,
+      email: input.email ?? null,
+      origin: input.origin,
+      lines: lines.map((line) => ({
+        cakeName: line.cake_name,
+        size: line.size,
+        flavour: line.flavour,
+        quantity: line.quantity,
+        unitPrice: line.unit_price,
+      })),
+    });
+
+    await supabase.from("orders").update({ stripe_session_id: session.id }).eq("id", order.id);
+
+    return { reference: order.reference, checkoutUrl: session.url };
+  }
+
+  if (paypalConfigured()) {
+    const paypalOrder = await createPayPalOrder({
+      reference: order.reference,
+      email: input.email ?? null,
+      origin: input.origin,
+      lines: lines.map((line) => ({
+        name: line.cake_name,
+        size: line.size,
+        flavour: line.flavour,
+        quantity: line.quantity,
+        unitPrice: line.unit_price,
+      })),
+    });
+
+    await supabase.from("orders").update({ stripe_session_id: paypalOrder.id }).eq("id", order.id);
+
+    return { reference: order.reference, checkoutUrl: paypalOrder.approveUrl };
+  }
+
+  return { reference: order.reference, checkoutUrl: null };
 }
 
 /** Marks an order paid from a verified Stripe event. */
 export async function markOrderPaid(reference: string, sessionId: string | null) {
+  if (!hasSupabaseConfig()) {
+    markLocalOrderPaid(reference, sessionId);
+    return;
+  }
   const supabase = await admin();
   const { error } = await supabase
     .from("orders")
@@ -118,4 +256,3 @@ export async function markOrderPaid(reference: string, sessionId: string | null)
     .eq("reference", reference);
   if (error) throw new Error(error.message);
 }
-

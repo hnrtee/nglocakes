@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
-import { createOrder } from "@/lib/orders.functions";
+import { createOrder, getPaymentMethods } from "@/lib/orders.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +35,11 @@ export const Route = createFileRoute("/checkout")({
 function CheckoutPage() {
   const { items, subtotal, clear } = useCart();
   const submitOrder = useServerFn(createOrder);
+  const getMethods = useServerFn(getPaymentMethods);
+  const methodsQuery = useQuery({
+    queryKey: ["payment-methods"],
+    queryFn: () => getMethods(),
+  });
   const [reference, setReference] = useState<string | null>(null);
 
   const mutation = useMutation({
@@ -42,7 +47,6 @@ function CheckoutPage() {
     onSuccess: (result) => {
       clear();
       if (result.checkoutUrl) {
-        // Hand off to Stripe's hosted card page.
         window.location.href = result.checkoutUrl;
         return;
       }
@@ -52,7 +56,6 @@ function CheckoutPage() {
       toast.error(error.message || "We couldn't save your order. Please try again.");
     },
   });
-
 
   function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,6 +67,8 @@ function CheckoutPage() {
         email: String(form.get("email") ?? ""),
         deliveryDate: String(form.get("deliveryDate") ?? ""),
         notes: String(form.get("notes") ?? ""),
+        paymentMethod: String(form.get("paymentMethod") ?? "manual") as
+          "stripe" | "paypal" | "manual",
         items: items.map((item) => ({
           slug: item.slug,
           size: item.size,
@@ -100,7 +105,6 @@ function CheckoutPage() {
               Back to the shop
             </Link>
           </div>
-
         </main>
         <SiteFooter />
       </div>
@@ -128,7 +132,13 @@ function CheckoutPage() {
             <form onSubmit={onSubmit} className="space-y-5">
               <div>
                 <Label htmlFor="customerName">Your name</Label>
-                <Input id="customerName" name="customerName" required minLength={2} className="mt-2" />
+                <Input
+                  id="customerName"
+                  name="customerName"
+                  required
+                  minLength={2}
+                  className="mt-2"
+                />
               </div>
               <div>
                 <Label htmlFor="phone">Phone number</Label>
@@ -140,7 +150,54 @@ function CheckoutPage() {
               </div>
               <div>
                 <Label htmlFor="deliveryDate">When do you need it?</Label>
-                <Input id="deliveryDate" name="deliveryDate" type="date" required className="mt-2" />
+                <Input
+                  id="deliveryDate"
+                  name="deliveryDate"
+                  type="date"
+                  required
+                  className="mt-2"
+                />
+              </div>
+              <div>
+                <Label>Payment method</Label>
+                <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                  {methodsQuery.data?.stripe && (
+                    <label className="flex cursor-pointer items-center gap-3 rounded-sm border border-border bg-background px-4 py-3 text-sm text-foreground">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="stripe"
+                        defaultChecked
+                        className="accent-primary"
+                      />
+                      Card with Stripe
+                    </label>
+                  )}
+                  {methodsQuery.data?.paypal && (
+                    <label className="flex cursor-pointer items-center gap-3 rounded-sm border border-border bg-background px-4 py-3 text-sm text-foreground">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="paypal"
+                        defaultChecked={!methodsQuery.data.stripe}
+                        className="accent-primary"
+                      />
+                      PayPal
+                    </label>
+                  )}
+                  {methodsQuery.data && !methodsQuery.data.stripe && !methodsQuery.data.paypal && (
+                    <label className="flex cursor-pointer items-center gap-3 rounded-sm border border-border bg-background px-4 py-3 text-sm text-foreground sm:col-span-2">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="manual"
+                        defaultChecked
+                        className="accent-primary"
+                      />
+                      Place order now — payment instructions will be confirmed with you
+                    </label>
+                  )}
+                </div>
               </div>
               <div>
                 <Label htmlFor="notes">Anything we should know?</Label>
@@ -161,9 +218,8 @@ function CheckoutPage() {
                 {mutation.isPending ? "Placing your order…" : "Place order"}
               </Button>
               <p className="text-xs text-muted-foreground">
-                You'll be taken to a secure card payment page. If card payment isn't available,
-                we'll confirm payment with you directly.
-
+                Available payment options are loaded securely from the server. Your order is saved
+                before you leave for payment.
               </p>
             </form>
 

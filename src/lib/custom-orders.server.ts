@@ -1,3 +1,6 @@
+import { createLocalCustomOrder, hasSupabaseConfig } from "@/lib/local-store";
+import type { CustomOrderDetails } from "@/lib/custom-order-types";
+
 export type CustomOrderInput = {
   customerName: string;
   phone: string;
@@ -6,6 +9,7 @@ export type CustomOrderInput = {
   description: string;
   budget?: string | undefined;
   deliveryDate?: string | undefined;
+  details: CustomOrderDetails;
 };
 
 async function admin() {
@@ -18,6 +22,10 @@ async function admin() {
  * browser can never tamper with status or reference fields.
  */
 export async function submitCustomOrder(input: CustomOrderInput): Promise<{ reference: string }> {
+  if (!hasSupabaseConfig()) {
+    return createLocalCustomOrder(input);
+  }
+
   const supabase = await admin();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,6 +40,7 @@ export async function submitCustomOrder(input: CustomOrderInput): Promise<{ refe
       description: input.description,
       budget: input.budget ?? null,
       delivery_date: input.deliveryDate ?? null,
+      details: input.details,
     })
     .select("reference")
     .single();
@@ -42,4 +51,3 @@ export async function submitCustomOrder(input: CustomOrderInput): Promise<{ refe
   if (!row?.reference) throw new Error("Could not create custom order reference");
   return { reference: row.reference };
 }
-

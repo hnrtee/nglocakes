@@ -3,8 +3,6 @@ import heroCake from "@/assets/hero-cake.jpg";
 import { OrderTracker } from "@/components/OrderTracker";
 import { CustomOrderCTA } from "@/components/CustomOrderCTA";
 
-
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
@@ -12,13 +10,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Small-batch cakes baked by hand in a warm kitchen. Browse the nglocakes shop and order your cake for any occasion.",
+          "Custom celebration cakes, cake loaves and tasting boxes, baked by hand in a warm kitchen.",
       },
       { property: "og:title", content: "nglocakes — Home-baked cakes, made to order" },
       {
         property: "og:description",
         content:
-          "Small-batch cakes baked by hand in a warm kitchen. Browse the nglocakes shop and order your cake for any occasion.",
+          "Custom celebration cakes, cake loaves and tasting boxes, baked by hand in a warm kitchen.",
       },
     ],
   }),
@@ -40,7 +38,7 @@ function Index() {
         aria-hidden
       />
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center px-6 py-20 text-center">
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col items-center justify-center px-6 py-20 text-center">
         <p className="font-display text-sm tracking-[0.4em] text-cream/80 uppercase">
           Baked by hand
         </p>
@@ -52,24 +50,24 @@ function Index() {
         <div className="mt-7 h-px w-24 bg-cream/40" aria-hidden />
 
         <p className="mt-7 max-w-xl text-base leading-relaxed text-cream/85 sm:text-lg">
-          Flour on the counter, butter softening by the window, one cake at a time. No shortcuts, no
-          factory edges — just the kind of cake someone bakes because they love you.
+          Custom cakes made around your stories, with comforting loaves and a tasting box for
+          finding the flavour you love. Everything begins by hand in our warm kitchen.
         </p>
 
         <p className="mt-6 text-xs tracking-[0.2em] text-cream/60 uppercase">
-          Order today · Baked fresh for your date
+          Custom cakes · Taster boxes · Cake loaves
         </p>
 
-        <div className="mt-12 w-full max-w-md">
-          <CustomOrderCTA />
-        </div>
+        <div className="mt-10 grid w-full max-w-4xl gap-5 lg:grid-cols-2">
+          <div className="w-full">
+            <CustomOrderCTA />
+          </div>
 
-        <div className="mt-12 flex w-full justify-center">
-          <OrderTracker />
+          <div className="flex w-full items-center justify-center">
+            <OrderTracker />
+          </div>
         </div>
-
       </div>
     </main>
   );
 }
-

@@ -1,3 +1,5 @@
+import { findLocalOrders, hasSupabaseConfig } from "@/lib/local-store";
+
 export type TrackedItem = {
   cakeName: string;
   size: string | null;
@@ -26,6 +28,10 @@ async function admin() {
  * lookup cannot be used to harvest personal details.
  */
 export async function findOrders(query: string): Promise<TrackedOrder[]> {
+  if (!hasSupabaseConfig()) {
+    return findLocalOrders(query);
+  }
+
   const supabase = await admin();
   const value = query.trim();
   const isEmail = value.includes("@");

@@ -67,7 +67,6 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-
 :root {
   --radius: 0.375rem;
   --background: oklch(0.968 0.018 85);

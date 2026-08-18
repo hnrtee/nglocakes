@@ -1,0 +1,58 @@
+- generic [active] [ref=e1]:
+    - generic [ref=e94]:
+        - banner [ref=e95]:
+            - generic [ref=e96]:
+                - link "nglocakes" [ref=e97] [cursor=pointer]:
+                    - /url: /
+                - navigation [ref=e98]:
+                    - link "Custom cakes" [ref=e99] [cursor=pointer]:
+                        - /url: /custom-order
+                    - link "Loaves & tasting" [ref=e100] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Admin" [ref=e101] [cursor=pointer]:
+                        - /url: /admin
+                    - link "Basket (1)" [ref=e102] [cursor=pointer]:
+                        - /url: /cart
+        - main [ref=e110]:
+            - heading "Checkout" [level=1] [ref=e111]
+            - generic [ref=e112]:
+                - generic [ref=e113]:
+                    - generic [ref=e114]:
+                        - text: Your name
+                        - textbox "Your name" [ref=e115]
+                    - generic [ref=e116]:
+                        - text: Phone number
+                        - textbox "Phone number" [ref=e117]
+                    - generic [ref=e118]:
+                        - text: Email (optional)
+                        - textbox "Email (optional)" [ref=e119]
+                    - generic [ref=e120]:
+                        - text: When do you need it?
+                        - textbox "When do you need it?" [ref=e121]
+                    - generic [ref=e122]:
+                        - text: Payment method
+                        - generic [ref=e124] [cursor=pointer]:
+                            - radio "PayPal" [checked] [ref=e125]
+                            - text: PayPal
+                    - generic [ref=e126]:
+                        - text: Anything we should know?
+                        - textbox "Anything we should know?" [ref=e127]:
+                            - /placeholder: Message on the cake, allergies, delivery address…
+                    - button "Place order" [ref=e128] [cursor=pointer]
+                    - paragraph [ref=e129]: Available payment options are loaded securely from the server. Your order is saved before you leave for payment.
+                - complementary [ref=e130]:
+                    - heading "Your order" [level=2] [ref=e131]
+                    - list [ref=e132]:
+                        - listitem [ref=e133]:
+                            - generic [ref=e134]:
+                                - text: 1 × Cake Loaf
+                                - generic [ref=e135]: Standard loaf · Vanilla
+                            - generic [ref=e136]: $120
+                    - generic [ref=e137]:
+                        - generic [ref=e138]: Total
+                        - generic [ref=e139]: $120
+        - contentinfo [ref=e140]:
+            - generic [ref=e141]:
+                - paragraph [ref=e142]: nglocakes
+                - paragraph [ref=e143]: Baked to order in small batches. Lagos, Nigeria.
+    - region "Notifications alt+T"

@@ -1,0 +1,20 @@
+export type CustomOrderDetails = {
+  city: string;
+  stateProvince: string;
+  postalCode: string;
+  guestCount: string;
+  venueAddress: string;
+  deliveryTime: string;
+  fulfilment: "pickup" | "delivery";
+  eventStyle: "modern" | "traditional" | "garden-outdoor" | "other";
+  otherStyle: string;
+  cakeCovering: "swiss-meringue-buttercream" | "ganache" | "fondant";
+  cakeTier: "1" | "2" | "3" | "4";
+  cakeFlavours: string[];
+  fillings: string[];
+  designAddOns: string[];
+  cakeCategory: "custom-design" | "theme-cake" | "wedding-custom";
+  matchingCupcakes: "none" | "6" | "12" | "24" | "40";
+  inspirationImage: string;
+  policiesAccepted: true;
+};

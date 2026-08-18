@@ -1,0 +1,48 @@
+- generic [active] [ref=e1]:
+    - generic [ref=e71]:
+        - banner [ref=e72]:
+            - generic [ref=e73]:
+                - link "nglocakes" [ref=e74] [cursor=pointer]:
+                    - /url: /
+                - navigation [ref=e75]:
+                    - link "Custom cakes" [ref=e76] [cursor=pointer]:
+                        - /url: /custom-order
+                    - link "Loaves & tasting" [ref=e77] [cursor=pointer]:
+                        - /url: /shop
+                    - link "Admin" [ref=e78] [cursor=pointer]:
+                        - /url: /admin
+                    - link "Basket" [ref=e79] [cursor=pointer]:
+                        - /url: /cart
+        - main [ref=e87]:
+            - link "← Back to the cake table" [ref=e88] [cursor=pointer]:
+                - /url: /shop
+            - generic [ref=e89]:
+                - img "Vanilla Cake Loaf" [ref=e94]
+                - generic [ref=e95]:
+                    - heading "Cake Loaf" [level=1] [ref=e96]
+                    - paragraph [ref=e97]: A soft, generous loaf baked for sharing — or keeping close.
+                    - paragraph [ref=e98]: ₦12,000
+                    - paragraph [ref=e99]: Our everyday cake loaf is mixed and baked by hand, with one simple size and a flavour for every kind of afternoon. Pick the flavour that feels like home and we will bake it fresh for you.
+                    - generic [ref=e100]:
+                        - paragraph [ref=e101]: Size
+                        - paragraph [ref=e102]: Standard loaf
+                    - group "Flavour" [ref=e103]:
+                        - generic [ref=e105]:
+                            - button "Vanilla" [ref=e106]
+                            - button "Chocolate" [ref=e107]
+                            - button "Red Velvet" [ref=e108]
+                            - button "Lemon" [ref=e109]
+                    - generic [ref=e110]:
+                        - generic [ref=e111]: Quantity
+                        - generic [ref=e112]:
+                            - button "Decrease quantity" [ref=e113]: −
+                            - generic [ref=e114]: "1"
+                            - button "Increase quantity" [ref=e115]: +
+                    - generic [ref=e116]:
+                        - button "Add to basket" [ref=e117] [cursor=pointer]
+                        - button "Add and check out" [ref=e118] [cursor=pointer]
+        - contentinfo [ref=e119]:
+            - generic [ref=e120]:
+                - paragraph [ref=e121]: nglocakes
+                - paragraph [ref=e122]: Baked to order in small batches. Lagos, Nigeria.
+    - region "Notifications alt+T"
