@@ -1,4 +1,5 @@
 import { findLocalOrders, hasSupabaseConfig } from "@/lib/local-store";
+import { cloudflareDataConfigured, findD1Orders } from "@/lib/cloudflare-data.server";
 
 export type TrackedItem = {
   cakeName: string;
@@ -28,6 +29,23 @@ async function admin() {
  * lookup cannot be used to harvest personal details.
  */
 export async function findOrders(query: string): Promise<TrackedOrder[]> {
+  if (cloudflareDataConfigured()) {
+    const orders = await findD1Orders(query.trim());
+    return orders.map((order) => ({
+      reference: order.reference,
+      status: order.status,
+      deliveryDate: order.delivery_date,
+      placedAt: order.created_at,
+      total: order.total,
+      paid: Boolean(order.paid_at),
+      items: order.items.map((item) => ({
+        cakeName: item.cake_name,
+        size: item.size,
+        flavour: item.flavour,
+        quantity: item.quantity,
+      })),
+    }));
+  }
   if (!hasSupabaseConfig()) {
     return findLocalOrders(query);
   }

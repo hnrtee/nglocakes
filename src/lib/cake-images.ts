@@ -34,6 +34,7 @@ export function cakeImage(imageKey: string): string {
   if (!imageKey) return vanilla;
   if (
     imageKey.startsWith("data:") ||
+    imageKey.startsWith("/") ||
     imageKey.startsWith("http://") ||
     imageKey.startsWith("https://")
   ) {

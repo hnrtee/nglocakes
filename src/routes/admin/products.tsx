@@ -29,6 +29,7 @@ import {
   type AdminCake,
 } from "@/lib/admin";
 import type { GallerySlide } from "@/lib/local-store";
+import { uploadMedia } from "@/lib/media.functions";
 
 export const Route = createFileRoute("/admin/products")({ component: ProductsPage });
 
@@ -87,6 +88,7 @@ function ProductsPage() {
   const updateCake = useServerFn(updateCakeAction);
   const createCake = useServerFn(createCakeAction);
   const updateGallery = useServerFn(updateCustomGalleryAction);
+  const upload = useServerFn(uploadMedia);
 
   const [isOpen, setIsOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<ProductFormValues | null>(null);
@@ -189,6 +191,26 @@ function ProductsPage() {
       await productsQuery.refetch();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Unable to save product.");
+    }
+  }
+
+  async function uploadImage(file: File, onUploaded: (url: string) => void) {
+    try {
+      if (!file.type.match(/^image\/(jpeg|png|webp)$/)) {
+        throw new Error("Choose a JPG, PNG, or WebP image.");
+      }
+      if (file.size > 4 * 1024 * 1024) throw new Error("Images must be 4 MB or smaller.");
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Could not read that image."));
+        reader.readAsDataURL(file);
+      });
+      const result = await upload({ data: { filename: file.name, dataUrl } });
+      onUploaded(result.url);
+      toast.success("Image uploaded to R2.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Image upload failed.");
     }
   }
 
@@ -302,8 +324,7 @@ function ProductsPage() {
         <CardHeader>
           <CardTitle className="font-display text-2xl text-crust">Custom cake gallery</CardTitle>
           <p className="text-sm text-muted-foreground">
-            Ordered images shown on the custom-order page. Use an http/https URL or a bundled
-            fallback key.
+            Ordered images shown on the custom-order page.
           </p>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -319,7 +340,7 @@ function ProductsPage() {
               />
               <div className="space-y-3">
                 <div>
-                  <Label htmlFor={`gallery-image-${index}`}>Image URL or fallback key</Label>
+                  <Label htmlFor={`gallery-image-${index}`}>Image path or fallback key</Label>
                   <Input
                     id={`gallery-image-${index}`}
                     value={slide.image}
@@ -327,6 +348,18 @@ function ProductsPage() {
                     className="mt-1"
                     disabled={!ownerAccess}
                   />
+                  {ownerAccess && (
+                    <Input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      className="mt-2"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file)
+                          void uploadImage(file, (url) => updateSlide(index, { image: url }));
+                      }}
+                    />
+                  )}
                 </div>
                 <div>
                   <Label htmlFor={`gallery-alt-${index}`}>Alt text</Label>
@@ -406,7 +439,8 @@ function ProductsPage() {
           <DialogHeader>
             <DialogTitle>{editingProduct ? "Edit product" : "New product"}</DialogTitle>
             <DialogDescription>
-              Prices are entered and stored as whole naira. External images must use http or https.
+              Prices are entered and stored as whole naira. Upload images to R2 or use a built-in
+              fallback image.
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-2 md:grid-cols-2">
@@ -478,11 +512,23 @@ function ProductsPage() {
               />
             </div>
             <div className="md:col-span-2">
-              <Label>Primary image URL or fallback key</Label>
+              <Label>Primary image</Label>
               <Input
                 value={form.imageKey}
                 onChange={(event) => setForm({ ...form, imageKey: event.target.value })}
                 className="mt-1"
+              />
+              <Input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="mt-2"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  if (file)
+                    void uploadImage(file, (url) =>
+                      setForm((current) => ({ ...current, imageKey: url })),
+                    );
+                }}
               />
               <img
                 src={cakeImage(form.imageKey)}
@@ -495,7 +541,7 @@ function ProductsPage() {
                 <p className="font-medium text-crust">Flavours</p>
                 <p className="text-xs text-muted-foreground">
                   {form.productType === "loaf"
-                    ? "Edit each flavour name and its matching image together. Images accept an http/https URL or a fallback key such as vanilla, chocolate, redvelvet or lemon."
+                    ? "Edit each flavour name and its matching image together. Upload images to R2 or use a fallback key such as vanilla, chocolate, redvelvet or lemon."
                     : "Edit the flavour names included in this product."}
                 </p>
               </div>
@@ -532,11 +578,23 @@ function ProductsPage() {
                         <Input
                           id={`flavour-image-${index}`}
                           value={row.image}
-                          placeholder={form.imageKey || "https://…"}
+                          placeholder={form.imageKey || "/media/uploaded-image.jpg"}
                           onChange={(event) =>
                             updateFlavourRow(index, { image: event.target.value })
                           }
                           className="mt-1"
+                        />
+                        <Input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          className="mt-2"
+                          onChange={(event) => {
+                            const file = event.target.files?.[0];
+                            if (file)
+                              void uploadImage(file, (url) =>
+                                updateFlavourRow(index, { image: url }),
+                              );
+                          }}
                         />
                       </div>
                     )}

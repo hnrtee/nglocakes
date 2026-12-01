@@ -7,6 +7,13 @@ import {
   markLocalOrderPaid,
   updateLocalOrderPaymentSession,
 } from "@/lib/local-store";
+import {
+  cloudflareDataConfigured,
+  createD1Order,
+  findD1Cake,
+  markD1OrderPaid,
+  updateD1OrderPayment,
+} from "@/lib/cloudflare-data.server";
 
 export type OrderInput = {
   customerName: string;
@@ -43,6 +50,58 @@ const client = admin;
 export async function placeOrder(
   input: OrderInput,
 ): Promise<{ reference: string; checkoutUrl: string | null }> {
+  if (cloudflareDataConfigured()) {
+    const lines = await Promise.all(
+      input.items.map(async (item) => {
+        const cake = await findD1Cake(item.slug);
+        if (!cake) throw new Error(`"${item.slug}" is no longer available`);
+        const size = item.size ?? cake.sizes[0] ?? null;
+        if (size && !cake.sizes.includes(size)) throw new Error(`Invalid size for ${cake.name}`);
+        const flavour = cake.product_type === "taster_box" ? null : item.flavour;
+        if (cake.product_type === "loaf" && (!flavour || !cake.flavours.includes(flavour))) {
+          throw new Error(`Choose an available flavour for ${cake.name}`);
+        }
+        return { cake, size, flavour: flavour ?? null, quantity: item.quantity };
+      }),
+    );
+    const saved = await createD1Order({
+      customerName: input.customerName,
+      phone: input.phone,
+      email: input.email,
+      deliveryDate: input.deliveryDate,
+      notes: input.notes,
+      items: lines,
+    });
+    const paymentLines = lines.map((line) => ({
+      cakeName: line.cake.name,
+      size: line.size,
+      flavour: line.flavour,
+      quantity: line.quantity,
+      unitPrice: line.cake.price,
+    }));
+    if (input.paymentMethod === "manual") return { reference: saved.reference, checkoutUrl: null };
+    if (input.paymentMethod === "stripe" && stripeConfigured()) {
+      const session = await createCheckoutSession({
+        reference: saved.reference,
+        email: input.email ?? null,
+        origin: input.origin,
+        lines: paymentLines,
+      });
+      await updateD1OrderPayment(saved.id, session.id);
+      return { reference: saved.reference, checkoutUrl: session.url };
+    }
+    if (paypalConfigured()) {
+      const paypal = await createPayPalOrder({
+        reference: saved.reference,
+        email: input.email ?? null,
+        origin: input.origin,
+        lines: paymentLines.map((line) => ({ name: line.cakeName, ...line })),
+      });
+      await updateD1OrderPayment(saved.id, paypal.id);
+      return { reference: saved.reference, checkoutUrl: paypal.approveUrl };
+    }
+    return { reference: saved.reference, checkoutUrl: null };
+  }
   if (!hasSupabaseConfig()) {
     const saved = createLocalOrder({
       customerName: input.customerName,
@@ -240,6 +299,10 @@ export async function placeOrder(
 
 /** Marks an order paid from a verified Stripe event. */
 export async function markOrderPaid(reference: string, sessionId: string | null) {
+  if (cloudflareDataConfigured()) {
+    await markD1OrderPaid(reference, sessionId);
+    return;
+  }
   if (!hasSupabaseConfig()) {
     markLocalOrderPaid(reference, sessionId);
     return;

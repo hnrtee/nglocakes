@@ -212,7 +212,7 @@ export function CustomCakeOrderForm() {
             <Label htmlFor="venueAddress">Venue / delivery address *</Label>
             <Textarea id="venueAddress" name="venueAddress" required minLength={5} rows={3} />
           </div>
-          <TextField id="budget" label="What is your budget?" placeholder="$150–$300" />
+          <TextField id="budget" label="What is your budget?" placeholder="$150 minimum" />
         </div>
         <ChoiceGrid
           legend="Pickup or delivery?"

@@ -2,10 +2,8 @@ import { createFileRoute, Link, Outlet, useLocation } from "@tanstack/react-rout
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  type AdminCake,
-  type AdminCustomOrder,
-  type AdminOrder,
   LayoutDashboard,
+  Download,
   LogOut,
   Menu,
   Package,
@@ -25,6 +23,10 @@ import {
   listProducts,
   loginAdmin,
   logoutAdmin,
+  exportLegacySupabaseData,
+  type AdminCake,
+  type AdminCustomOrder,
+  type AdminOrder,
 } from "@/lib/admin";
 import { toast } from "sonner";
 
@@ -99,6 +101,21 @@ function AdminLayout() {
   });
 
   const signOut = () => logout.mutate();
+
+  const exportLegacy = useMutation({
+    mutationFn: () => exportLegacySupabaseData({ data: {} }),
+    onSuccess: (data) => {
+      const blob = new Blob([data.payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `nglocakes-supabase-export-${data.exportedAt.slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success("Legacy data export downloaded.");
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   if (!authenticated) {
     return (
@@ -308,6 +325,8 @@ function AdminLayout() {
                 orders={ordersQuery.data ?? []}
                 customOrders={customOrdersQuery.data ?? []}
                 ownerAccess={ownerAccess}
+                onExport={() => exportLegacy.mutate()}
+                exportPending={exportLegacy.isPending}
               />
             ) : (
               <Outlet />
@@ -324,11 +343,15 @@ function OverviewPage({
   orders,
   customOrders,
   ownerAccess,
+  onExport,
+  exportPending,
 }: {
   products: AdminCake[];
   orders: AdminOrder[];
   customOrders: AdminCustomOrder[];
   ownerAccess: boolean;
+  onExport: () => void;
+  exportPending: boolean;
 }) {
   const cards = [
     { label: "Products", value: products.length, accent: "bg-primary/8 text-primary" },
@@ -369,6 +392,22 @@ function OverviewPage({
                 Update cakes, pricing, imagery and availability.
               </p>
             </Link>
+            {ownerAccess && (
+              <button
+                type="button"
+                onClick={onExport}
+                disabled={exportPending}
+                className="rounded-xl border border-border bg-background p-4 text-left transition hover:border-primary/40 hover:bg-primary/5 disabled:opacity-60"
+              >
+                <p className="flex items-center gap-2 font-medium text-foreground">
+                  <Download className="size-4" />
+                  {exportPending ? "Preparing export…" : "Export legacy data"}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Download old Supabase data before retiring that project.
+                </p>
+              </button>
+            )}
             <Link
               to="/admin/orders"
               className="rounded-xl border border-border bg-background p-4 transition hover:border-primary/40 hover:bg-primary/5"

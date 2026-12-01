@@ -1,11 +1,27 @@
 {
-  "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "nglocakes",
-  "main": "@tanstack/react-start/server-entry",
-  "compatibility_date": "2026-08-18",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": {
-    "enabled": true,
-    "head_sampling_rate": 1,
-  },
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "nglocakes",
+	"account_id": "f1d1913debf7e0962ab010b05c9e797b",
+	"main": "@tanstack/react-start/server-entry",
+	"compatibility_date": "2026-10-11",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"r2_buckets": [
+		{
+			"binding": "MEDIA",
+			"bucket_name": "nglocakes-media",
+		},
+	],
+	"observability": {
+		"enabled": true,
+		"head_sampling_rate": 1,
+	},
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "nglocakes",
+			"database_id": "598c38a2-6e5d-4e2f-8b0e-b483f785d366"
+		}
+	],
 }

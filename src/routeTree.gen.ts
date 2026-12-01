@@ -17,6 +17,7 @@ import { Route as CustomOrderRouteImport } from './routes/custom-order'
 import { Route as AdminCustomOrdersRouteImport } from './routes/admin/custom-orders'
 import { Route as AdminOrdersRouteImport } from './routes/admin/orders'
 import { Route as AdminProductsRouteImport } from './routes/admin/products'
+import { Route as MediaKeyRouteImport } from './routes/media.$key'
 import { Route as OrderReferenceRouteImport } from './routes/order.$reference'
 import { Route as ShopIndexRouteImport } from './routes/shop.index'
 import { Route as ShopSlugRouteImport } from './routes/shop.$slug'
@@ -62,6 +63,11 @@ const AdminProductsRoute = AdminProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => AdminRoute,
 } as any)
+const MediaKeyRoute = MediaKeyRouteImport.update({
+  id: '/media/$key',
+  path: '/media/$key',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrderReferenceRoute = OrderReferenceRouteImport.update({
   id: '/order/$reference',
   path: '/order/$reference',
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/admin/custom-orders': typeof AdminCustomOrdersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/media/$key': typeof MediaKeyRoute
   '/order/$reference': typeof OrderReferenceRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/': typeof ShopIndexRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/admin/custom-orders': typeof AdminCustomOrdersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/media/$key': typeof MediaKeyRoute
   '/order/$reference': typeof OrderReferenceRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/shop': typeof ShopIndexRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/admin/custom-orders': typeof AdminCustomOrdersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/media/$key': typeof MediaKeyRoute
   '/order/$reference': typeof OrderReferenceRoute
   '/shop/$slug': typeof ShopSlugRoute
   '/shop/': typeof ShopIndexRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/admin/custom-orders'
     | '/admin/orders'
     | '/admin/products'
+    | '/media/$key'
     | '/order/$reference'
     | '/shop/$slug'
     | '/shop/'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/admin/custom-orders'
     | '/admin/orders'
     | '/admin/products'
+    | '/media/$key'
     | '/order/$reference'
     | '/shop/$slug'
     | '/shop'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/admin/custom-orders'
     | '/admin/orders'
     | '/admin/products'
+    | '/media/$key'
     | '/order/$reference'
     | '/shop/$slug'
     | '/shop/'
@@ -177,6 +189,7 @@ export interface RootRouteChildren {
   CartRoute: typeof CartRoute
   CheckoutRoute: typeof CheckoutRoute
   CustomOrderRoute: typeof CustomOrderRoute
+  MediaKeyRoute: typeof MediaKeyRoute
   OrderReferenceRoute: typeof OrderReferenceRoute
   ShopSlugRoute: typeof ShopSlugRoute
   ShopIndexRoute: typeof ShopIndexRoute
@@ -241,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminProductsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/media/$key': {
+      id: '/media/$key'
+      path: '/media/$key'
+      fullPath: '/media/$key'
+      preLoaderRoute: typeof MediaKeyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/order/$reference': {
       id: '/order/$reference'
       path: '/order/$reference'
@@ -292,6 +312,7 @@ const rootRouteChildren: RootRouteChildren = {
   CartRoute: CartRoute,
   CheckoutRoute: CheckoutRoute,
   CustomOrderRoute: CustomOrderRoute,
+  MediaKeyRoute: MediaKeyRoute,
   OrderReferenceRoute: OrderReferenceRoute,
   ShopSlugRoute: ShopSlugRoute,
   ShopIndexRoute: ShopIndexRoute,

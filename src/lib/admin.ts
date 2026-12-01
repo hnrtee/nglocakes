@@ -182,6 +182,8 @@ export type AdminCustomOrder = {
 };
 
 export async function listAdminCakes(): Promise<AdminCake[]> {
+  const d1 = await import("@/lib/cloudflare-data.server");
+  if (d1.cloudflareDataConfigured()) return d1.listD1Cakes();
   if (!hasSupabaseConfig()) {
     return getFallbackCakes() as AdminCake[];
   }
@@ -199,6 +201,8 @@ export async function listAdminCakes(): Promise<AdminCake[]> {
 }
 
 export async function listAdminOrders(): Promise<AdminOrder[]> {
+  const d1 = await import("@/lib/cloudflare-data.server");
+  if (d1.cloudflareDataConfigured()) return d1.listD1Orders();
   if (!hasSupabaseConfig()) {
     return listLocalOrdersAdmin();
   }
@@ -250,8 +254,15 @@ export async function listAdminOrders(): Promise<AdminOrder[]> {
 }
 
 export async function listAdminCustomOrders(): Promise<AdminCustomOrder[]> {
+  const d1 = await import("@/lib/cloudflare-data.server");
+  if (d1.cloudflareDataConfigured()) {
+    return (await d1.listD1CustomOrders()).map((order) => ({
+      ...order,
+      details: order.details ?? null,
+    }));
+  }
   if (!hasSupabaseConfig()) {
-    return findLocalCustomOrders();
+    return findLocalCustomOrders().map((order) => ({ ...order, details: order.details ?? null }));
   }
 
   const supabase = await admin();
@@ -293,10 +304,7 @@ const mediaReferenceSchema = z.union([
   z
     .string()
     .trim()
-    .url()
-    .refine((value) => value.startsWith("http://") || value.startsWith("https://"), {
-      message: "Image must use an http or https URL",
-    }),
+    .regex(/^\/media\/[a-f0-9-]{36}\.(?:jpg|png|webp)$/, "Upload an image to R2 first."),
 ]);
 const productTypeSchema = z.enum(["loaf", "taster_box"]);
 const flavourImagesSchema = z.record(z.string().trim().min(1).max(40), mediaReferenceSchema);
@@ -343,6 +351,8 @@ export const getCustomGalleryAdmin = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => adminAuthSchema.parse(data))
   .handler(async () => {
     await requireAdminSession();
+    const d1 = await import("@/lib/cloudflare-data.server");
+    if (d1.cloudflareDataConfigured()) return d1.getD1Gallery();
     if (!hasSupabaseConfig()) return getFallbackCustomGallery();
 
     const supabase = await admin();
@@ -380,6 +390,12 @@ export const updateOrderStatusAction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdminSession("owner");
 
+    const d1 = await import("@/lib/cloudflare-data.server");
+    if (d1.cloudflareDataConfigured()) {
+      await d1.setD1OrderStatus(data.reference, data.status);
+      return { ok: true };
+    }
+
     if (!hasSupabaseConfig()) {
       return updateLocalOrderStatus(data.reference, data.status);
     }
@@ -413,6 +429,27 @@ export const updateCakeAction = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await requireAdminSession("owner");
+
+    const d1 = await import("@/lib/cloudflare-data.server");
+    if (d1.cloudflareDataConfigured()) {
+      const existing = (await d1.listD1Cakes()).find((cake) => cake.id === data.id);
+      if (!existing) throw new Error("Product not found");
+      await d1.saveD1Cake({
+        ...existing,
+        name: data.name,
+        tagline: data.tagline,
+        description: data.description,
+        price: data.price,
+        image_key: data.image_key ?? "vanilla",
+        is_available: data.is_available,
+        sizes: data.sizes,
+        flavours: data.flavours,
+        display_order: data.display_order,
+        product_type: data.product_type,
+        flavour_images: data.flavour_images,
+      });
+      return { ok: true };
+    }
 
     if (!hasSupabaseConfig()) {
       return updateLocalCake({
@@ -473,6 +510,24 @@ export const createCakeAction = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await requireAdminSession("owner");
 
+    const d1 = await import("@/lib/cloudflare-data.server");
+    if (d1.cloudflareDataConfigured()) {
+      await d1.createD1Cake({
+        name: data.name,
+        slug: data.slug,
+        tagline: data.tagline,
+        description: data.description,
+        price: data.price,
+        image_key: data.image_key,
+        sizes: data.sizes,
+        flavours: data.flavours,
+        is_available: data.is_available,
+        product_type: data.product_type,
+        flavour_images: data.flavour_images,
+      });
+      return { ok: true };
+    }
+
     if (!hasSupabaseConfig()) {
       return createLocalCake({
         name: data.name,
@@ -528,6 +583,11 @@ export const updateCustomGalleryAction = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     await requireAdminSession("owner");
+    const d1 = await import("@/lib/cloudflare-data.server");
+    if (d1.cloudflareDataConfigured()) {
+      await d1.saveD1Gallery(data.gallery);
+      return { ok: true };
+    }
     if (!hasSupabaseConfig()) return updateFallbackCustomGallery(data.gallery);
 
     const supabase = await admin();
@@ -538,4 +598,31 @@ export const updateCustomGalleryAction = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** One-time owner-only export from the legacy Supabase database. */
+export const exportLegacySupabaseData = createServerFn({ method: "POST" })
+  .validator((value: unknown) => adminSessionSchema.parse(value))
+  .handler(async () => {
+    await requireAdminSession("owner");
+    if (!hasSupabaseConfig()) {
+      throw new Error("Legacy Supabase credentials are not configured on this deployment.");
+    }
+    const supabase = await admin();
+    const tables = ["cakes", "orders", "order_items", "custom_orders", "site_content"] as const;
+    const exported: Record<string, unknown[]> = {};
+    for (const table of tables) {
+      const { data, error } = await supabase.from(table).select("*");
+      if (error) throw new Error(`Could not export ${table}: ${error.message}`);
+      exported[table] = data ?? [];
+    }
+    return {
+      exportedAt: new Date().toISOString(),
+      source: "legacy-supabase",
+      payload: JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        source: "legacy-supabase",
+        tables: exported,
+      }),
+    };
   });

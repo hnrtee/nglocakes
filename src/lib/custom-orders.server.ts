@@ -1,5 +1,6 @@
 import { createLocalCustomOrder, hasSupabaseConfig } from "@/lib/local-store";
 import type { CustomOrderDetails } from "@/lib/custom-order-types";
+import { cloudflareDataConfigured, createD1CustomOrder } from "@/lib/cloudflare-data.server";
 
 export type CustomOrderInput = {
   customerName: string;
@@ -22,6 +23,7 @@ async function admin() {
  * browser can never tamper with status or reference fields.
  */
 export async function submitCustomOrder(input: CustomOrderInput): Promise<{ reference: string }> {
+  if (cloudflareDataConfigured()) return createD1CustomOrder(input);
   if (!hasSupabaseConfig()) {
     return createLocalCustomOrder(input);
   }
